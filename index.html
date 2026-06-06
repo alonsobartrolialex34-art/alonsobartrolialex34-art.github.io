@@ -1044,7 +1044,7 @@ footer span { color: var(--primary); }
 
 /* Vídeo personal (Sobre Mí) */
 .reel-video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; z-index:1; background:#05050f; display:block; }
-.video-missing { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.8rem; text-align:center; padding:1.5rem; color:var(--muted); background:radial-gradient(ellipse at 50% 40%, #11233a, #05050f 72%); }
+.video-missing { position:absolute; inset:0; z-index:2; display:none; flex-direction:column; align-items:center; justify-content:center; gap:0.8rem; text-align:center; padding:1.5rem; color:var(--muted); background:radial-gradient(ellipse at 50% 40%, #11233a, #05050f 72%); }
 .video-missing i { font-size:2.6rem; color:var(--primary); opacity:0.75; }
 .video-missing div { font-size:0.9rem; line-height:1.5; max-width:360px; }
 .video-missing b { color:var(--text); }
@@ -2054,9 +2054,17 @@ function asisSend(){
   const v = document.getElementById('miVideo');
   if (!v) return;
   const miss = document.getElementById('videoMissing');
+  function show(){ if (miss) miss.style.display = 'flex'; }
   function hide(){ if (miss) miss.style.display = 'none'; }
-  v.addEventListener('loadeddata', hide);
-  v.addEventListener('canplay', hide);
+  hide(); // oculto por defecto: solo se muestra si el video falta de verdad
+  ['loadedmetadata','loadeddata','canplay'].forEach(function(ev){ v.addEventListener(ev, hide); });
+  v.addEventListener('error', show);
+  var s = v.querySelector('source');
+  if (s) s.addEventListener('error', show);
+  // Respaldo: si tras 6s no hay ninguna fuente utilizable, mostrar aviso
+  setTimeout(function(){
+    if (v.readyState === 0 && v.networkState === 3) show();
+  }, 6000);
 })();
 </script>
 </body>
